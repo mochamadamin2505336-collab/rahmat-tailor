@@ -8,10 +8,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['judul', 'kategori', 'berkas_foto', 'layanan_id'])]
+#[Fillable(['judul', 'kategori', 'deskripsi', 'details', 'berkas_foto', 'berkas_foto_samping', 'berkas_foto_belakang', 'layanan_id'])]
 class Galeri extends Model
 {
     protected $table = 'galeri';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'details' => 'array',
+        ];
+    }
 
     /**
      * @return BelongsTo<Layanan, $this>
@@ -32,10 +42,34 @@ class Galeri extends Model
     }
 
     /**
+     * URL foto tampak samping jika tersedia.
+     */
+    protected function urlSamping(): Attribute
+    {
+        return Attribute::get(
+            fn (): ?string => $this->berkas_foto_samping ? Storage::disk('public')->url($this->berkas_foto_samping) : null,
+        );
+    }
+
+    /**
+     * URL foto tampak belakang jika tersedia.
+     */
+    protected function urlBelakang(): Attribute
+    {
+        return Attribute::get(
+            fn (): ?string => $this->berkas_foto_belakang ? Storage::disk('public')->url($this->berkas_foto_belakang) : null,
+        );
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array
     {
-        return parent::toArray() + ['url' => Storage::disk('public')->url($this->berkas_foto)];
+        return parent::toArray() + [
+            'url' => Storage::disk('public')->url($this->berkas_foto),
+            'url_samping' => $this->berkas_foto_samping ? Storage::disk('public')->url($this->berkas_foto_samping) : null,
+            'url_belakang' => $this->berkas_foto_belakang ? Storage::disk('public')->url($this->berkas_foto_belakang) : null,
+        ];
     }
 }

@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
+import react from '@vitejs/plugin-react';
+import path from 'path';
 
 export default defineConfig({
     plugins: [
@@ -12,6 +14,7 @@ export default defineConfig({
                 'resources/js/main.js',
                 'resources/js/pemesanan.js',
                 'resources/js/admin.js',
+                'resources/js/mannequin-mount.tsx',
             ],
             refresh: true,
             fonts: [
@@ -20,7 +23,13 @@ export default defineConfig({
                 }),
             ],
         }),
+        react(),
     ],
+    resolve: {
+        alias: {
+            '@': path.resolve(__dirname, './'),
+        },
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

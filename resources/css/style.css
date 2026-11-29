@@ -1,3 +1,15 @@
+:root {
+    --background: #fbf9f5;
+    --foreground: #14171a;
+    --muted-foreground: #78716c;
+    --color-foreground: #14171a;
+    --color-muted-foreground: #78716c;
+    --card: #ffffff;
+    --card-foreground: #14171a;
+    --border: #e8e2d5;
+    --ring: #c59b63;
+}
+
 @layer base {
 
     html,
@@ -301,7 +313,7 @@ section[id] {
         order: 2;
     }
 
-    #hero-judul > .hero-script:nth-of-type(3) {
+    #hero-judul>.hero-script:nth-of-type(3) {
         margin-bottom: 0;
     }
 
@@ -334,4 +346,31 @@ section[id] {
 
 .hero-garment {
     filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #customer-printable-invoice,
+    #customer-printable-invoice * {
+        visibility: visible;
+    }
+
+    #customer-printable-invoice {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 24px;
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 12pt;
+    }
+
+    .no-print {
+        display: none !important;
+    }
 }

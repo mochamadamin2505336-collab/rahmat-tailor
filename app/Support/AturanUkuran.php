@@ -14,35 +14,44 @@ final class AturanUkuran
 {
     public const KATEGORI = ['celana', 'baju', 'rok', 'seragam', 'kebaya'];
 
+    /** @var array<string, string> */
+    private const LABEL_KATEGORI = [
+        'celana' => 'Celana',
+        'baju' => 'Baju / Jas',
+        'rok' => 'Rok',
+        'kebaya' => 'Kebaya / Gamis',
+        'seragam' => 'Seragam',
+    ];
+
     /** @var array<string, array{0: int, 1: int}> */
     private const CELANA = [
-        'lingkar_pinggang_celana' => [50, 160],
-        'lingkar_panggul_celana' => [60, 170],
-        'lingkar_pesak' => [40, 90],
-        'lingkar_paha' => [30, 90],
-        'lingkar_lutut' => [25, 70],
-        'lingkar_celana_bawah' => [20, 60],
-        'panjang_celana' => [60, 140],
+        'lingkar_pinggang_celana' => [50, 300],
+        'lingkar_panggul_celana' => [60, 300],
+        'lingkar_pesak' => [40, 250],
+        'lingkar_paha' => [30, 250],
+        'lingkar_lutut' => [25, 250],
+        'lingkar_celana_bawah' => [20, 250],
+        'panjang_celana' => [20, 250],
     ];
 
     /** @var array<string, array{0: int, 1: int}> */
     private const BAJU = [
-        'lebar_punggung' => [20, 80],
-        'lebar_bahu' => [25, 80],
-        'panjang_lengan' => [30, 100],
-        'lingkar_lengan_atas' => [15, 70],
-        'lingkar_lengan_bawah' => [10, 40],
-        'lingkar_dada' => [60, 180],
-        'lingkar_pinggang_baju' => [50, 170],
-        'lingkar_panggul_baju' => [60, 180],
-        'panjang_baju' => [40, 180],
+        'lebar_punggung' => [20, 200],
+        'lebar_bahu' => [25, 200],
+        'panjang_lengan' => [30, 250],
+        'lingkar_lengan_atas' => [15, 130],
+        'lingkar_lengan_bawah' => [10, 150],
+        'lingkar_dada' => [60, 200],
+        'lingkar_pinggang_baju' => [50, 200],
+        'lingkar_panggul_baju' => [60, 200],
+        'panjang_baju' => [40, 200],
     ];
 
     /** @var array<string, array{0: int, 1: int}> */
     private const ROK = [
-        'lingkar_pinggang_rok' => [50, 160],
-        'lingkar_panggul_rok' => [60, 170],
-        'panjang_rok' => [30, 140],
+        'lingkar_pinggang_rok' => [50, 300],
+        'lingkar_panggul_rok' => [60, 300],
+        'panjang_rok' => [10, 250],
     ];
 
     /**
@@ -117,6 +126,15 @@ final class AturanUkuran
         }
 
         return $hasil;
+    }
+
+    public static function labelKategori(?string $kategori): ?string
+    {
+        if ($kategori === null) {
+            return null;
+        }
+
+        return self::LABEL_KATEGORI[$kategori] ?? ucfirst($kategori);
     }
 
     /**

@@ -34,7 +34,7 @@ class DashboardController extends Controller
             ->all();
 
         $mendesak = Pesanan::query()
-            ->with(['pelanggan', 'layanan:id,nama'])
+            ->with(['pelanggan', 'layanan:id,nama', 'ukuran:id,pesanan_id,kategori'])
             ->withSum('pembayaran as total_dibayar', 'jumlah')
             ->whereIn('status', $statusAktif)
             ->whereNotNull('deadline')

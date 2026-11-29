@@ -40,7 +40,7 @@ class PelacakanController extends Controller
         }
 
         $pesanan = Pesanan::query()
-            ->with(['pelanggan', 'layanan', 'statusLog'])
+            ->with(['pelanggan', 'layanan', 'ukuran:id,pesanan_id,kategori', 'statusLog'])
             ->where('kode_pesanan', $kode)
             ->first();
 
@@ -59,7 +59,7 @@ class PelacakanController extends Controller
         return response()->json([
             'kode' => $pesanan->kode_pesanan,
             'pemesan' => $pesanan->pelanggan->nama,
-            'layanan' => $pesanan->layanan->nama,
+            'layanan' => $pesanan->namaLayanan(),
             'status' => $pesanan->status->value,
             'status_label' => $pesanan->status->label(),
             'deadline' => $pesanan->deadline?->toDateString(),

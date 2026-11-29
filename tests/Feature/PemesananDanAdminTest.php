@@ -379,4 +379,108 @@ class PemesananDanAdminTest extends TestCase
             'harga' => 1500000,
         ]);
     }
+
+    public function test_detail_pesanan_mengambil_layanan_dari_kategori_yang_dipilih_pelanggan(): void
+    {
+        $admin = User::factory()->create(['peran' => PeranPengguna::Admin]);
+        $layanan = Layanan::create([
+            'nama' => 'Jas Formal',
+            'kategori' => 'Jas Formal',
+            'harga_min' => 3500000,
+            'harga_max' => 7500000,
+            'estimasi_hari' => 14,
+            'aktif' => true,
+            'urutan' => 1,
+        ]);
+        $pelanggan = Pelanggan::create([
+            'nama' => 'Dila',
+            'no_whatsapp' => '6282154244646',
+        ]);
+        $pesanan = Pesanan::create([
+            'kode_pesanan' => 'SFK6T46J',
+            'sumber' => SumberPesanan::Online,
+            'pelanggan_id' => $pelanggan->id,
+            'layanan_id' => $layanan->id,
+            'bahan' => 'sendiri',
+            'status' => StatusPesanan::Verifikasi,
+        ]);
+        Ukuran::create([
+            'pelanggan_id' => $pelanggan->id,
+            'pesanan_id' => $pesanan->id,
+            'kategori' => 'kebaya',
+            'lingkar_dada' => 100,
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson("/api/admin/pesanan/{$pesanan->id}")
+            ->assertOk()
+            ->assertJsonPath('layanan', 'Kebaya / Gamis');
+    }
+
+    public function test_pelanggan_bisa_melihat_nota_miliknya_sendiri(): void
+    {
+        $layanan = Layanan::create([
+            'nama' => 'Celana Formal',
+            'kategori' => 'Celana Formal',
+            'harga_min' => 600000,
+            'harga_max' => 1200000,
+            'estimasi_hari' => 5,
+            'aktif' => true,
+            'urutan' => 1,
+        ]);
+        $akunSaya = User::factory()->create(['peran' => PeranPengguna::Pelanggan]);
+        $pelangganSaya = Pelanggan::create([
+            'user_id' => $akunSaya->id,
+            'nama' => 'Pelanggan Nota',
+            'no_whatsapp' => '6281234567801',
+        ]);
+        $pesananSaya = Pesanan::create([
+            'kode_pesanan' => 'NOTA0001',
+            'sumber' => SumberPesanan::Online,
+            'pelanggan_id' => $pelangganSaya->id,
+            'layanan_id' => $layanan->id,
+            'bahan' => 'sendiri',
+            'harga' => 750000,
+            'status' => StatusPesanan::Diterima,
+        ]);
+        Ukuran::create([
+            'pelanggan_id' => $pelangganSaya->id,
+            'pesanan_id' => $pesananSaya->id,
+            'kategori' => 'celana',
+            'lingkar_pinggang_celana' => 84,
+        ]);
+
+        $akunLain = User::factory()->create(['peran' => PeranPengguna::Pelanggan]);
+        Pelanggan::create([
+            'user_id' => $akunLain->id,
+            'nama' => 'Pelanggan Lain',
+            'no_whatsapp' => '6281234567802',
+        ]);
+
+        $this->actingAs($akunSaya)
+            ->getJson('/api/pesanan/NOTA0001/invoice')
+            ->assertOk()
+            ->assertJsonPath('kode', 'NOTA0001')
+            ->assertJsonPath('layanan', 'Celana')
+            ->assertJsonPath('harga', 750000);
+
+        $this->actingAs($akunLain)
+            ->getJson('/api/pesanan/NOTA0001/invoice')
+            ->assertNotFound();
+    }
+
+    public function test_reservasi_jadwal_ukur_tidak_disimpan_ke_database(): void
+    {
+        $this->postJson('/api/jadwal', [
+            'nama' => 'Pengunjung Offline',
+            'no_whatsapp' => '081234567890',
+            'jenis_jahitan' => 'Jas Formal',
+            'bahan' => 'sendiri',
+            'tanggal' => today()->addDay()->toDateString(),
+            'jam' => '10:00',
+        ])->assertNotFound();
+
+        $this->assertDatabaseCount('jadwal', 0);
+        $this->assertDatabaseCount('pelanggan', 0);
+    }
 }

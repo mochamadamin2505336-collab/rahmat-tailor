@@ -6,7 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Panel Admin — Rahmat Tailor Bespoke Atelier</title>
+    <title>Panel Admin — Rahmat Tailor</title>
+
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_rahmat_tailor.png') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo_rahmat_tailor.png') }}?v=2">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -488,7 +491,7 @@
     <div id="modal-galeri"
         class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog"
         aria-modal="true" aria-labelledby="modal-galeri-title">
-        <div class="admin-card w-full max-w-lg">
+        <div class="admin-card w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between px-6 py-4 border-b border-[#2d2825]">
                 <h3 id="modal-galeri-title" class="text-base font-bold text-white">Upload Galeri</h3>
                 <button type="button"
@@ -500,27 +503,42 @@
             <form id="galeri-form" class="p-6 space-y-4" enctype="multipart/form-data">
                 <input id="galeri-id" type="hidden">
                 <div>
-                    <label for="galeri-judul" class="block text-xs text-[#a8a29e] mb-1">Judul</label>
-                    <input id="galeri-judul" type="text" maxlength="150" required
+                    <label for="galeri-judul" class="block text-xs text-[#a8a29e] mb-1">Judul Busana</label>
+                    <input id="galeri-judul" type="text" maxlength="150" required placeholder="Contoh: Kebaya Pengantin Modern"
                         class="w-full px-3 py-2 bg-[#181615] border border-[#3b3531] rounded-lg text-sm text-white">
                 </div>
                 <div>
-                    <label for="galeri-kategori" class="block text-xs text-[#a8a29e] mb-1">Kategori</label>
-                    <input id="galeri-kategori" type="text" maxlength="60" required
+                    <label for="galeri-kategori" class="block text-xs text-[#a8a29e] mb-1">Kategori / Tag</label>
+                    <input id="galeri-kategori" type="text" maxlength="60" required placeholder="Contoh: Kebaya atau Rp 2.000.000"
                         class="w-full px-3 py-2 bg-[#181615] border border-[#3b3531] rounded-lg text-sm text-white">
                 </div>
                 <div>
-                    <label for="galeri-layanan" class="block text-xs text-[#a8a29e] mb-1">Layanan terkait</label>
-                    <select id="galeri-layanan"
-                        class="w-full px-3 py-2 bg-[#181615] border border-[#3b3531] rounded-lg text-sm text-white">
-                        <option value="">Tidak terkait</option>
-                    </select>
+                    <label for="galeri-deskripsi" class="block text-xs text-[#a8a29e] mb-1">Deskripsi Busana</label>
+                    <textarea id="galeri-deskripsi" rows="3" maxlength="1000" placeholder="Contoh: Kebaya brokat berpayet kristal penuh dengan belahan depan dramatis, dipadukan kain batik tulis..."
+                        class="w-full px-3 py-2 bg-[#181615] border border-[#3b3531] rounded-lg text-sm text-white resize-none"></textarea>
                 </div>
                 <div>
-                    <label for="galeri-foto" class="block text-xs text-[#a8a29e] mb-1">Foto JPG atau PNG, maksimal 5
-                        MB</label>
-                    <input id="galeri-foto" type="file" accept="image/jpeg,image/png"
-                        class="w-full text-sm text-[#a8a29e] file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-[#282422] file:text-white">
+                    <label for="galeri-details" class="block text-xs text-[#a8a29e] mb-1">Detail & Spesifikasi <span class="text-[10px] text-[#78716c]">(Pisahkan dengan koma atau enter)</span></label>
+                    <textarea id="galeri-details" rows="2" placeholder="Contoh: Payet & Mutiara Tangan, Kain Brokat Semi-Prancis, Batik Tulis Sutra Solo"
+                        class="w-full px-3 py-2 bg-[#181615] border border-[#3b3531] rounded-lg text-sm text-white resize-none"></textarea>
+                </div>
+                <div class="pt-2 border-t border-[#2d2825] space-y-3">
+                    <p class="text-xs font-semibold text-[#c59b27]">Foto Busana Portofolio</p>
+                    <div>
+                        <label for="galeri-foto" class="block text-xs text-[#a8a29e] mb-1">Foto Tampak Depan <span class="text-xs text-[#c59b27]">(Wajib)</span></label>
+                        <input id="galeri-foto" type="file" accept="image/jpeg,image/png"
+                            class="w-full text-sm text-[#a8a29e] file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-[#282422] file:text-white">
+                    </div>
+                    <div>
+                        <label for="galeri-foto-samping" class="block text-xs text-[#a8a29e] mb-1">Foto Tampak Samping <span class="text-[10px] text-[#78716c]">(Opsional - tampil saat menyamping)</span></label>
+                        <input id="galeri-foto-samping" type="file" accept="image/jpeg,image/png"
+                            class="w-full text-sm text-[#a8a29e] file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-[#282422] file:text-white">
+                    </div>
+                    <div>
+                        <label for="galeri-foto-belakang" class="block text-xs text-[#a8a29e] mb-1">Foto Tampak Belakang <span class="text-[10px] text-[#78716c]">(Opsional - tampil saat diputar ke belakang)</span></label>
+                        <input id="galeri-foto-belakang" type="file" accept="image/jpeg,image/png"
+                            class="w-full text-sm text-[#a8a29e] file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-[#282422] file:text-white">
+                    </div>
                 </div>
                 <p id="galeri-feedback" class="hidden text-sm" role="alert"></p>
                 <button type="submit"
@@ -943,7 +961,7 @@
                 <div class="text-center mb-6">
                     <h2 class="text-xl font-bold font-serif">Rahmat Tailor</h2>
                     <p class="text-xs text-gray-500">Bespoke Atelier — Jl. Anila 2 No.9A/47, Malang</p>
-                    <p class="text-xs text-gray-500">WhatsApp: +62 812-8899-0211</p>
+                    <p class="text-xs text-gray-500">WhatsApp: +62 896-9475-6666</p>
                 </div>
                 <hr class="border-gray-300 mb-4" />
                 <div class="grid grid-cols-2 gap-3 text-sm mb-4">

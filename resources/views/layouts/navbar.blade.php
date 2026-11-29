@@ -45,14 +45,15 @@
                 Lacak Pesanan
             </a>
 
-            <a class="nav-item whitespace-nowrap font-label-lg text-label-lg uppercase tracking-wider py-1 font-medium transition-all duration-200 hover:-translate-y-0.5 text-gray-300 hover:text-primary"
+            <a class="nav-item whitespace-nowrap font-label-lg text-label-lg uppercase tracking-wider py-1 transition-all duration-200 hover:-translate-y-0.5 {{ $isPemesanan ? 'text-primary font-semibold' : 'text-gray-300 font-medium hover:text-primary' }}"
                data-path="pesan online"
+               @if($isPemesanan) aria-current="page" @endif
                href="{{ route('pemesanan') }}">
                 Pesan Online
             </a>
 
             <!-- Dynamic Gold Indicator Bar -->
-            <div class="absolute bottom-0 h-[2.5px] bg-[#ba8b4e] rounded-full pointer-events-none shadow-[0_0_8px_rgba(186,139,78,0.7)] transition-all duration-300"
+            <div class="absolute bottom-0 h-[2.5px] bg-[#ba8b4e] rounded-full pointer-events-none opacity-0 shadow-[0_0_8px_rgba(186,139,78,0.7)] transition-all duration-300"
                  id="nav-indicator"></div>
         </nav>
 
@@ -78,7 +79,12 @@
                     <div id="profile-menu"
                          class="absolute right-0 top-full mt-2 w-80 bg-[#1a1816] border border-[#2d2825] rounded-xl shadow-xl overflow-hidden hidden"
                          role="menu">
-                        @if(!auth()->user()->isAdmin())
+                        @if(auth()->user()->isAdmin())
+                            <a href="/admin" class="w-full min-h-11 flex items-center gap-2 px-4 py-3 text-sm text-[#c59b27] hover:bg-[#282422] transition-colors" role="menuitem">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+                                Panel Admin
+                            </a>
+                        @else
                             <div class="px-4 py-3 border-b border-[#2d2825]">
                                 <p class="text-xs uppercase tracking-wider text-[#78716c] font-semibold">Riwayat Pemesanan</p>
                                 <div id="profile-order-history" class="mt-2 max-h-64 overflow-y-auto space-y-2" aria-live="polite">
@@ -163,7 +169,16 @@
             </a>
 
             @auth
-                @if(!auth()->user()->isAdmin())
+                @if(auth()->user()->isAdmin())
+                    <a href="/admin"
+                       class="flex items-center justify-between py-3.5 border-b border-[#282d33] text-[#c59b27] hover:text-primary transition-colors">
+                        <span class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+                            Panel Admin
+                        </span>
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                    </a>
+                @else
                     <button id="mobile-history-button" type="button"
                        class="flex items-center justify-between w-full min-h-11 py-3.5 border-b border-[#282d33] text-gray-300 hover:text-primary transition-colors"
                        aria-expanded="false" aria-controls="mobile-order-history">

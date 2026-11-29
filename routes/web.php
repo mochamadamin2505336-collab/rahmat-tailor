@@ -12,7 +12,7 @@ Route::get('/', function () {
         ->orderBy('nama')
         ->get();
 
-    $galeri = Galeri::query()->latest()->get();
+    $galeri = Galeri::query()->with('layanan')->latest()->get();
 
     $testimoni = Testimoni::query()
         ->with('pelanggan:id,nama')

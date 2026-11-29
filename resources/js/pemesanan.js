@@ -222,6 +222,16 @@ export function selectGarmentCategory(cat) {
     const curGarment = document.getElementById("current-garment");
     if (curGarment) curGarment.value = cat;
 
+    const layananInput = document.getElementById("layanan-id");
+    if (layananInput?.dataset.layananMap) {
+        try {
+            const map = JSON.parse(layananInput.dataset.layananMap);
+            if (map[cat]) layananInput.value = String(map[cat]);
+        } catch {
+            // Biarkan nilai default bila pemetaan tidak valid
+        }
+    }
+
     // Toggle tombol active state
     document.querySelectorAll(".garment-btn").forEach((btn) => {
         const isTarget = btn.dataset.target === cat;

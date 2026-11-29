@@ -143,33 +143,54 @@
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-4 border-b border-[#e8e2d5]">
                     <div class="text-center max-w-2xl mx-auto space-y-3">
                         <h2 class="font-serif text-3xl md:text-4xl text-charcoal font-bold">Galeri Karya Pilihan</h2>
+                        <p class="text-sm text-gray-600">Sentuh & Putar Koleksi Busana Kami</p>
                     </div>
                 </div>
 
-                <!-- Gallery Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @forelse ($galeri as $foto)
-                        <article
-                            class="group bg-white rounded-xl overflow-hidden border border-[#e8e2d5] shadow-sm hover:shadow-xl transition-all duration-500">
-                            <div class="relative h-64 overflow-hidden bg-stone-900">
-                                <img src="{{ $foto->url }}" alt="{{ $foto->judul }}" width="800" height="256"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                                <div
-                                    class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity">
-                                </div>
-                                <span
-                                    class="absolute top-3 left-3 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-primary border border-primary/40 uppercase">{{ $foto->kategori }}</span>
-                            </div>
-                            <div class="p-5 space-y-1">
-                                <h3 class="font-serif text-base font-bold text-charcoal">{{ $foto->judul }}</h3>
-                            </div>
-                        </article>
-                    @empty
-                        <p
-                            class="sm:col-span-2 lg:col-span-3 text-sm text-center text-gray-500 bg-white border border-[#e8e2d5] rounded-xl p-6">
-                            Belum ada foto galeri.</p>
-                    @endforelse
-                </div>
+                <!-- Interactive 3D Bespoke Mannequin Showcase -->
+                @php
+                    $interactiveGaleri = $galeri->map(function ($item) {
+                        $tag = null;
+                        if ($item->layanan && $item->layanan->harga_min) {
+                            $tag = 'Mulai Rp ' . number_format($item->layanan->harga_min, 0, ',', '.');
+                        } elseif ($item->kategori) {
+                            $tag = ucfirst($item->kategori);
+                        }
+
+                        // Parse detail spesifikasi busana dari database
+                        $detailsList = [];
+                        if (!empty($item->details)) {
+                            $detailsList = is_array($item->details)
+                                ? $item->details
+                                : array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', (string) $item->details))));
+                        }
+
+                        if (empty($detailsList)) {
+                            $detailsList = array_values(array_filter([
+                                $item->kategori ? 'Kategori: ' . ucfirst($item->kategori) : null,
+                                $item->layanan ? 'Layanan: ' . $item->layanan->nama : null,
+                                'Jahitan Halus Khas Atelier',
+                            ]));
+                        }
+
+                        return [
+                            'id' => 'db-' . $item->id,
+                            'name' => $item->judul,
+                            'tag' => $tag,
+                            'description' => $item->deskripsi ?: ($item->layanan?->deskripsi ?? ('Koleksi busana ' . $item->kategori . ' pesanan khusus karya Rahmat Tailor dengan standar jahitan bespoke.')),
+                            'details' => $detailsList,
+                            'image' => $item->url,
+                            'sideImage' => $item->berkas_foto_samping ? Storage::disk('public')->url($item->berkas_foto_samping) : null,
+                            'backImage' => $item->berkas_foto_belakang ? Storage::disk('public')->url($item->berkas_foto_belakang) : null,
+                        ];
+                    })->values();
+                @endphp
+
+                <div 
+                    id="mannequin-gallery-root" 
+                    class="w-full rounded-2xl overflow-hidden border border-[#e8e2d5] bg-white shadow-sm"
+                    data-items='@json($interactiveGaleri)'
+                ></div>
             </div>
         </section>
 
@@ -253,23 +274,14 @@
             </div>
         </section>
 
-           <!-- ==================== 7. BOOKING JADWAL UKUR ==================== -->
-        @php
-            // Slot kunjungan per 30 menit. Ubah $jamMulai dan $jamAkhir sesuai jam buka asli toko.
-            $jamMulai = 9 * 60;
-            $jamAkhir = 19 * 60;
-            $slotJam = [];
-            for ($m = $jamMulai; $m <= $jamAkhir; $m += 30) {
-                $slotJam[] = sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
-            }
-        @endphp
+        <!-- ==================== 7. BOOKING JADWAL UKUR ==================== -->
         <section class="w-full py-16 md:py-24 bg-surface-container-low border-t border-[#e9e3d7]" id="booking">
             <div class="max-w-[1280px] mx-auto px-6 lg:px-12">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     <div class="lg:col-span-7 bg-white p-8 rounded-xl shadow-md border border-[#e8e2d5] space-y-6">
                         <div>
                             <h2 class="font-serif text-2xl md:text-3xl font-bold text-charcoal mt-1">Reservasi Jadwal Ukur di kios</h2>
-                            <p class="text-xs text-gray-600 mt-1">Silakan tentukan waktu kunjungan Anda.</p>
+                            <p class="text-xs text-gray-600 mt-1">Silakan tentukan waktu kunjungan Anda. Konfirmasi jadwal diteruskan langsung ke WhatsApp tanpa perlu login.</p>
                         </div>
 
                         <form id="booking-form" class="space-y-4 text-xs">
@@ -291,7 +303,7 @@
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label for="booking-service" class="block text-charcoal font-bold mb-1">Rencana Busana
+                                    <label for="booking-service" class="block text-charcoal font-bold mb-1">Rencana Layanan
                                         *</label>
                                     <select id="booking-service"
                                         class="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#e8e2d5] rounded-lg text-charcoal focus:border-primary focus:outline-none">
@@ -300,7 +312,7 @@
                                         <option>Kebaya &amp; Gaun Pengantin</option>
                                         <option>Celana</option>
                                         <option>Seragam</option>
-                                        <option>Vermak</option>
+                                        <option>Permak</option>
                                     </select>
                                 </div>
                                 <div>
@@ -323,9 +335,11 @@
                                 </div>
                             </div>
 
+                            <div id="booking-feedback" class="hidden rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800 space-y-2" role="status" aria-live="polite"></div>
+
                             <button type="submit"
                                 class="w-full py-4 bg-primary text-charcoal hover:bg-[#d6a96e] rounded-lg text-xs font-bold uppercase tracking-widest transition-all shadow-md mt-2 cursor-pointer">
-                                Konfirmasi Booking Jadwal Ukur di Toko
+                                Kirim Reservasi ke WhatsApp
                             </button>
                         </form>
                     </div>
@@ -394,3 +408,8 @@
         </section>
     </div>
 @endsection
+
+@push('scripts')
+    @viteReactRefresh
+    @vite(['resources/js/mannequin-mount.tsx'])
+@endpush

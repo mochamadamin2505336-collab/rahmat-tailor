@@ -40,7 +40,30 @@
 
       <form class="space-y-8" id="online-order-form" enctype="multipart/form-data">
         @if($layanan->isNotEmpty())
-          <input id="layanan-id" type="hidden" value="{{ $layanan->first()->id }}">
+          @php
+              $defaultLayananId = $layanan->first()->id;
+              $kataKunciKategori = [
+                  'celana' => ['celana'],
+                  'baju' => ['baju', 'jas', 'kemeja', 'batik'],
+                  'rok' => ['rok'],
+                  'kebaya' => ['kebaya', 'gamis'],
+                  'seragam' => ['seragam'],
+              ];
+              $layananPerKategori = [];
+              foreach ($kataKunciKategori as $kat => $kataKunci) {
+                  $cocok = $layanan->first(function ($item) use ($kataKunci): bool {
+                      $teks = strtolower($item->nama . ' ' . $item->kategori);
+                      foreach ($kataKunci as $kata) {
+                          if (str_contains($teks, $kata)) {
+                              return true;
+                          }
+                      }
+                      return false;
+                  });
+                  $layananPerKategori[$kat] = $cocok?->id ?? $defaultLayananId;
+              }
+          @endphp
+          <input id="layanan-id" type="hidden" value="{{ $layananPerKategori['celana'] ?? $defaultLayananId }}" data-layanan-map='@json($layananPerKategori)'>
         @endif
         
         <!-- A. INFORMASI PELANGGAN -->

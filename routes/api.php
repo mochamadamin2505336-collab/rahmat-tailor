@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Akun;
-use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\PelacakanController;
 use App\Http\Controllers\PemesananController;
@@ -21,8 +20,7 @@ Route::get('/layanan', [KatalogController::class, 'layanan']);
 Route::get('/galeri', [KatalogController::class, 'galeri']);
 Route::get('/testimoni', [KatalogController::class, 'testimoni']);
 
-// Booking jadwal ukur dan pelacakan tanpa akun (PB-11, PB-09)
-Route::post('/jadwal', [JadwalController::class, 'store'])->middleware('throttle:6,1');
+// Pelacakan pesanan tanpa akun (PB-09). Reservasi jadwal ukur langsung lewat WhatsApp tanpa simpan ke database.
 Route::post('/pelacakan', [PelacakanController::class, 'cari'])->middleware('throttle:10,1');
 
 // Akun pelanggan (PB-17)
@@ -38,6 +36,7 @@ Route::middleware('auth')->group(function (): void {
     // Pelanggan online (PB-04 sampai PB-06, PB-15, PB-19)
     Route::get('/pesanan', [PemesananController::class, 'index']);
     Route::post('/pesanan', [PemesananController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/pesanan/{kode}/invoice', [PemesananController::class, 'invoice']);
     Route::get('/pesanan/{kode}', [PemesananController::class, 'show']);
     Route::get('/ukuran-saya', [PemesananController::class, 'ukuranSaya']);
     Route::post('/testimoni', [TestimoniController::class, 'store'])->middleware('throttle:5,1');

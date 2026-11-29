@@ -1025,9 +1025,13 @@ document.addEventListener("DOMContentLoaded", () => {
         galeriList.innerHTML = galeriData
             .map(
                 (item) => `
-      <div class="group relative aspect-square bg-[#282422] rounded-lg overflow-hidden">
+      <div class="group relative aspect-square bg-[#282422] rounded-lg overflow-hidden border border-[#3b3531]">
         <img src="${textValue(item.url)}" alt="${textValue(item.judul)}" width="300" height="300" class="w-full h-full object-cover">
-        <div class="absolute inset-0 bg-black/60 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+        <div class="absolute bottom-2 left-2 flex gap-1 z-10 pointer-events-none">
+          ${item.url_samping ? '<span class="px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[9px] font-medium text-[#c59b27] border border-[#c59b27]/30">Samping</span>' : ''}
+          ${item.url_belakang ? '<span class="px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[9px] font-medium text-[#c59b27] border border-[#c59b27]/30">Belakang</span>' : ''}
+        </div>
+        <div class="absolute inset-0 bg-black/60 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity z-20">
           <button type="button" class="btn-edit-galeri p-2 bg-white/20 rounded-lg hover:bg-white/30" data-id="${item.id}" aria-label="Edit ${textValue(item.judul)}">
             <span class="material-symbols-outlined text-white text-[18px]" aria-hidden="true">edit</span>
           </button>
@@ -1065,7 +1069,15 @@ document.addEventListener("DOMContentLoaded", () => {
     function resetGaleriForm() {
         galeriForm?.reset();
         document.getElementById("galeri-id").value = "";
+        const descEl = document.getElementById("galeri-deskripsi");
+        if (descEl) descEl.value = "";
+        const detEl = document.getElementById("galeri-details");
+        if (detEl) detEl.value = "";
         document.getElementById("galeri-foto").required = true;
+        const sampingInput = document.getElementById("galeri-foto-samping");
+        if (sampingInput) sampingInput.value = "";
+        const belakangInput = document.getElementById("galeri-foto-belakang");
+        if (belakangInput) belakangInput.value = "";
         document.getElementById("modal-galeri-title").textContent =
             "Upload Galeri";
     }
@@ -1127,9 +1139,14 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("galeri-id").value = item.id;
             document.getElementById("galeri-judul").value = item.judul;
             document.getElementById("galeri-kategori").value = item.kategori;
-            document.getElementById("galeri-layanan").value = item.layanan_id
-                ? String(item.layanan_id)
-                : "";
+            const descEl = document.getElementById("galeri-deskripsi");
+            if (descEl) descEl.value = item.deskripsi || "";
+            const detEl = document.getElementById("galeri-details");
+            if (detEl) {
+                detEl.value = Array.isArray(item.details)
+                    ? item.details.join(", ")
+                    : (item.details || "");
+            }
             document.getElementById("galeri-foto").required = false;
             document.getElementById("modal-galeri-title").textContent =
                 "Edit Galeri";
@@ -1200,10 +1217,20 @@ document.addEventListener("DOMContentLoaded", () => {
             "kategori",
             document.getElementById("galeri-kategori").value,
         );
-        const layananId = document.getElementById("galeri-layanan").value;
-        if (layananId) formData.append("layanan_id", layananId);
+        const descEl = document.getElementById("galeri-deskripsi");
+        if (descEl && descEl.value.trim()) {
+            formData.append("deskripsi", descEl.value.trim());
+        }
+        const detEl = document.getElementById("galeri-details");
+        if (detEl && detEl.value.trim()) {
+            formData.append("details", detEl.value.trim());
+        }
         const file = document.getElementById("galeri-foto").files[0];
         if (file) formData.append("foto", file);
+        const fileSamping = document.getElementById("galeri-foto-samping")?.files[0];
+        if (fileSamping) formData.append("foto_samping", fileSamping);
+        const fileBelakang = document.getElementById("galeri-foto-belakang")?.files[0];
+        if (fileBelakang) formData.append("foto_belakang", fileBelakang);
 
         try {
             const response = await fetch(

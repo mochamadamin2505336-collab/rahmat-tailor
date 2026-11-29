@@ -45,7 +45,7 @@ class PelangganController extends Controller
         $pelanggan->load(['ukuran' => fn ($query) => $query->latest()]);
 
         $pesanan = $pelanggan->pesanan()
-            ->with('layanan:id,nama')
+            ->with(['layanan:id,nama', 'ukuran:id,pesanan_id,kategori'])
             ->withSum('pembayaran as total_dibayar', 'jumlah')
             ->latest()
             ->get()

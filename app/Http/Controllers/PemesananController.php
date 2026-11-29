@@ -24,7 +24,7 @@ class PemesananController extends Controller
     {
         $pesanan = $this->pelangganSaya($request)
             ->pesanan()
-            ->with('layanan:id,nama')
+            ->with(['layanan:id,nama', 'ukuran:id,pesanan_id,kategori'])
             ->withSum('pembayaran as total_dibayar', 'jumlah')
             ->latest()
             ->get()
@@ -111,6 +111,29 @@ class PemesananController extends Controller
             'status' => $pesanan->status->value,
             'status_label' => $pesanan->status->label(),
         ], 201);
+    }
+
+    /**
+     * Invoice pesanan milik pelanggan yang sedang masuk (untuk dicetak dari profil).
+     */
+    public function invoice(Request $request, string $kode): JsonResponse
+    {
+        $pesanan = $this->pelangganSaya($request)
+            ->pesanan()
+            ->with(['pelanggan', 'layanan', 'ukuran:id,pesanan_id,kategori', 'pembayaran'])
+            ->where('kode_pesanan', $kode)
+            ->firstOrFail();
+
+        return response()->json([
+            'kode' => $pesanan->kode_pesanan,
+            'tanggal_cetak' => today()->toDateString(),
+            'pelanggan' => $pesanan->pelanggan->nama ?? $request->user()->name,
+            'layanan' => $pesanan->namaLayanan(),
+            'harga' => $pesanan->harga,
+            'pembayaran' => $pesanan->pembayaran,
+            'total_dibayar' => $pesanan->totalDibayar(),
+            'sisa_tagihan' => $pesanan->sisaTagihan(),
+        ]);
     }
 
     /**

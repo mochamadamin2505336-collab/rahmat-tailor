@@ -8,11 +8,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (mainNav && indicator && navItems.length > 0) {
         let activeItem =
-            document.querySelector('.nav-item[aria-current="page"]') ||
-            navItems[0];
+            document.querySelector('.nav-item[aria-current="page"]') || null;
 
         const updateIndicator = (target) => {
-            if (!target) return;
+            if (!target) {
+                indicator.style.opacity = "0";
+                indicator.style.width = "0px";
+                return;
+            }
             const navRect = mainNav.getBoundingClientRect();
             const targetRect = target.getBoundingClientRect();
             const left = targetRect.left - navRect.left;
@@ -23,7 +26,21 @@ document.addEventListener("DOMContentLoaded", () => {
             indicator.style.opacity = "1";
         };
 
+        const clearActive = () => {
+            navItems.forEach((item) => {
+                item.removeAttribute("aria-current");
+                item.classList.remove("text-primary", "font-semibold");
+                item.classList.add("text-gray-300", "font-medium");
+            });
+            activeItem = null;
+            updateIndicator(null);
+        };
+
         const setActive = (target) => {
+            if (!target) {
+                clearActive();
+                return;
+            }
             navItems.forEach((item) => {
                 item.removeAttribute("aria-current");
                 item.classList.remove("text-primary", "font-semibold");
@@ -45,8 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateIndicator(activeItem);
 
         navItems.forEach((item) => {
-            item.addEventListener("click", (e) => {
-                // If clicking an internal hash link on the same page
+            item.addEventListener("click", () => {
                 const href = item.getAttribute("href");
                 if (href && href.startsWith("#")) {
                     setActive(item);
@@ -69,10 +85,19 @@ document.addEventListener("DOMContentLoaded", () => {
         // ScrollSpy on homepage sections to auto-update navbar indicator
         const homeSections = document.querySelectorAll("section[id]");
         if (homeSections.length > 0) {
-            window.addEventListener("scroll", () => {
+            const firstSection = homeSections[0];
+            const syncScrollSpy = () => {
                 const scrollPosition = window.scrollY + 120;
-                let currentSectionId = "";
 
+                // Saat masih berada di Hero (sebelum section pertama #layanan), tidak ada menu section yang aktif
+                if (firstSection && scrollPosition < firstSection.offsetTop) {
+                    if (activeItem !== null) {
+                        clearActive();
+                    }
+                    return;
+                }
+
+                let currentSectionId = "";
                 homeSections.forEach((section) => {
                     const top = section.offsetTop;
                     const height = section.offsetHeight;
@@ -84,14 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 });
 
-                if (window.scrollY < 200) {
-                    const berandaItem = document.querySelector(
-                        '.nav-item[data-path="beranda"]',
-                    );
-                    if (berandaItem && activeItem !== berandaItem) {
-                        setActive(berandaItem);
-                    }
-                } else if (currentSectionId) {
+                if (currentSectionId) {
                     const matchingItem = document.querySelector(
                         `.nav-item[data-path="${currentSectionId}"], .nav-item[href="#${currentSectionId}"]`,
                     );
@@ -99,7 +117,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         setActive(matchingItem);
                     }
                 }
-            });
+            };
+
+            syncScrollSpy();
+            window.addEventListener("scroll", syncScrollSpy);
         }
     }
 
@@ -335,6 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const service = document.getElementById("booking-service")?.value;
             const material = document.getElementById("booking-material")?.value;
             const date = document.getElementById("booking-date")?.value;
+            const feedback = document.getElementById("booking-feedback");
 
             if (!name || !phone || !service || !material || !date) return;
 
@@ -349,12 +371,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 `Rencana busana: ${service}\n` +
                 `Bahan: ${materialText}\n` +
                 `Tanggal kunjungan: ${formatTanggal(date)}`;
+            const whatsappUrl = `https://wa.me/6289694756666?text=${encodeURIComponent(message)}`;
 
-            window.open(
-                `https://wa.me/6282154244646?text=${encodeURIComponent(message)}`,
-                "_blank",
-                "noopener,noreferrer",
-            );
+            if (feedback) {
+                feedback.innerHTML = `
+                    <p>Mengarahkan ke WhatsApp untuk konfirmasi jadwal ukur tanpa login.</p>
+                    <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 font-bold text-emerald-900 underline">
+                        Buka WhatsApp secara manual jika tidak terbuka otomatis
+                    </a>
+                `;
+                feedback.classList.remove("hidden");
+            }
+
+            window.open(whatsappUrl, "_blank", "noopener,noreferrer");
         });
     }
 
@@ -379,6 +409,32 @@ document.addEventListener("DOMContentLoaded", () => {
     const profileWrapper = document.getElementById("profile-menu-wrapper");
     const profileHistory = document.getElementById("profile-order-history");
     let profileHistoryLoaded = false;
+
+    const escapeHtml = (value) =>
+        String(value ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#39;");
+
+    const formatRupiah = (angka) =>
+        new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0,
+        }).format(Number(angka || 0));
+
+    const formatTanggalNota = (isoDate) => {
+        if (!isoDate) return "-";
+        const parsed = new Date(`${isoDate}T00:00:00`);
+        if (Number.isNaN(parsed.getTime())) return String(isoDate);
+        return parsed.toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+    };
 
     const setProfileMenu = (open) => {
         if (!profileButton || !profileMenu) return;
@@ -417,6 +473,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 <p class="text-[11px] text-[#a8a29e] text-right">${String(item.status_label || item.status || "-")}</p>
               </div>
               <p class="mt-1 text-xs text-white truncate">${String(item.layanan || "Layanan tidak tercatat")}</p>
+              <button type="button"
+                class="nota-btn mt-2 inline-flex items-center gap-1 text-[11px] text-[#c59b27] hover:underline"
+                data-kode="${String(item.kode || "")}">
+                <span class="material-symbols-outlined text-[14px]">receipt</span>Lihat Nota
+              </button>
             </div>
           `,
                         )
@@ -489,6 +550,11 @@ document.addEventListener("DOMContentLoaded", () => {
                                     <p class="text-[11px] text-[#a8a29e] text-right">${String(item.status_label || item.status || "-")}</p>
                                 </div>
                                 <p class="mt-1 text-xs text-white">${String(item.layanan || "Layanan tidak tercatat")}</p>
+                                <button type="button"
+                                  class="nota-btn mt-2 inline-flex items-center gap-1 text-[11px] text-[#c59b27] hover:underline"
+                                  data-kode="${String(item.kode || "")}">
+                                  <span class="material-symbols-outlined text-[14px]">receipt</span>Lihat Nota
+                                </button>
                             </div>
                         `,
                     )
@@ -554,5 +620,137 @@ document.addEventListener("DOMContentLoaded", () => {
         window.addEventListener("resize", () => {
             if (window.innerWidth >= 1024) setMenu(false);
         });
+        document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault(); // Mencegah dialog "Save As" browser muncul
+            }
+        });
     }
+
+    // Modal Nota Pelanggan
+    const notaModal = document.getElementById("modal-nota-pelanggan");
+    const notaIsi = document.getElementById("nota-isi");
+    const notaClose = document.getElementById("nota-close");
+    const notaPrint = document.getElementById("nota-print");
+
+    const closeNotaModal = () => {
+        if (!notaModal) return;
+        notaModal.classList.add("hidden");
+        document.body.style.overflow = "";
+    };
+
+    const openNotaModal = async (kode) => {
+        if (!notaModal || !notaIsi || !kode) return;
+        setProfileMenu(false);
+        if (mobileMenu && menuToggle && mobileMenu.classList.contains("is-open")) {
+            mobileMenu.classList.remove("is-open");
+            mobileMenu.setAttribute("aria-hidden", "true");
+            menuToggle.setAttribute("aria-expanded", "false");
+        }
+
+        notaModal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        notaIsi.innerHTML = '<p class="text-gray-500 text-xs">Memuat nota...</p>';
+
+        try {
+            const response = await fetch(`/api/pesanan/${encodeURIComponent(kode)}/invoice`, {
+                headers: { Accept: "application/json" },
+            });
+            if (!response.ok) throw new Error("Nota belum dapat dimuat.");
+            const nota = await response.json();
+
+            const pembayaranRows = Array.isArray(nota.pembayaran) && nota.pembayaran.length > 0
+                ? nota.pembayaran.map((bayar) => {
+                    const jenisLabel = bayar.jenis === "dp" ? "Uang Muka (DP)" : "Pelunasan";
+                    const metodeLabel = bayar.metode ? String(bayar.metode).toUpperCase() : "-";
+                    const tanggalLabel = bayar.tanggal ? formatTanggalNota(bayar.tanggal) : "-";
+                    return `
+                        <tr class="border-b border-gray-100 text-xs text-gray-600">
+                            <td class="py-1.5">${escapeHtml(jenisLabel)} (${escapeHtml(metodeLabel)} • ${escapeHtml(tanggalLabel)})</td>
+                            <td class="py-1.5 text-right text-emerald-700 font-medium">- ${escapeHtml(formatRupiah(bayar.jumlah))}</td>
+                        </tr>
+                    `;
+                }).join("")
+                : "";
+
+            const totalText = nota.harga === null ? "Belum ditetapkan" : formatRupiah(nota.harga);
+            const sisaText = nota.sisa_tagihan === null
+                ? "-"
+                : nota.sisa_tagihan === 0
+                    ? "Lunas"
+                    : formatRupiah(nota.sisa_tagihan);
+
+            notaIsi.innerHTML = `
+                <div class="grid grid-cols-2 gap-3 text-sm mb-4">
+                    <div>
+                        <p class="text-xs text-gray-500">No. Nota</p>
+                        <p class="font-bold font-mono">${escapeHtml(nota.kode || "-")}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">Tanggal</p>
+                        <p class="font-semibold">${escapeHtml(formatTanggalNota(nota.tanggal_cetak))}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">Pelanggan</p>
+                        <p class="font-semibold">${escapeHtml(nota.pelanggan || "-")}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">Layanan</p>
+                        <p class="font-semibold">${escapeHtml(nota.layanan || "-")}</p>
+                    </div>
+                </div>
+                <hr class="border-gray-300 mb-4" />
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-300 text-xs text-gray-500">
+                            <th class="py-2 text-left">Deskripsi</th>
+                            <th class="py-2 text-right">Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-2">Total Biaya Jahit</td>
+                            <td class="py-2 text-right font-semibold">${escapeHtml(totalText)}</td>
+                        </tr>
+                        ${pembayaranRows}
+                    </tbody>
+                    <tfoot>
+                        <tr class="border-t-2 border-gray-900 font-bold">
+                            <td class="py-2">Sisa Pembayaran</td>
+                            <td class="py-2 text-right">${escapeHtml(sisaText)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+        } catch (error) {
+            notaIsi.innerHTML = `<p class="text-sm text-red-600">${escapeHtml(error.message || "Nota tidak dapat dimuat.")}</p>`;
+        }
+    };
+
+    document.addEventListener("click", (event) => {
+        const notaBtn = event.target.closest(".nota-btn");
+        if (!notaBtn) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const kode = notaBtn.dataset.kode;
+        if (kode) openNotaModal(kode);
+    });
+
+    if (notaClose) {
+        notaClose.addEventListener("click", closeNotaModal);
+    }
+
+    if (notaModal) {
+        notaModal.addEventListener("click", (event) => {
+            if (event.target === notaModal) closeNotaModal();
+        });
+    }
+
+    if (notaPrint) {
+        notaPrint.addEventListener("click", () => window.print());
+    }
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeNotaModal();
+    });
 });

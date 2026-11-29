@@ -62,13 +62,13 @@ class PembayaranController extends Controller
      */
     public function invoice(Pesanan $pesanan): JsonResponse
     {
-        $pesanan->load(['pelanggan', 'layanan', 'pembayaran']);
+        $pesanan->load(['pelanggan', 'layanan', 'ukuran:id,pesanan_id,kategori', 'pembayaran']);
 
         return response()->json([
             'kode' => $pesanan->kode_pesanan,
             'tanggal_cetak' => today()->toDateString(),
             'pelanggan' => $pesanan->pelanggan->nama,
-            'layanan' => $pesanan->layanan->nama,
+            'layanan' => $pesanan->namaLayanan(),
             'harga' => $pesanan->harga,
             'pembayaran' => $pesanan->pembayaran,
             'total_dibayar' => $pesanan->totalDibayar(),

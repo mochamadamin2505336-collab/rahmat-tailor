@@ -52,7 +52,7 @@ class PesananController extends Controller
         $cari = trim((string) $request->query('q'));
 
         $daftar = Pesanan::query()
-            ->with(['pelanggan', 'layanan:id,nama'])
+            ->with(['pelanggan', 'layanan:id,nama', 'ukuran:id,pesanan_id,kategori'])
             ->withSum('pembayaran as total_dibayar', 'jumlah')
             ->when($status, fn (Builder $query) => $query->where('status', $status->value))
             ->when($sumber, fn (Builder $query) => $query->where('sumber', $sumber->value))
@@ -168,7 +168,7 @@ class PesananController extends Controller
             );
         });
 
-        $pesanan->load(['pelanggan', 'layanan:id,nama']);
+        $pesanan->load(['pelanggan', 'layanan:id,nama', 'ukuran:id,pesanan_id,kategori']);
 
         return response()->json([
             'pesan' => 'Pesanan offline tersimpan. Kode dapat dicetak pada nota.',
@@ -191,7 +191,7 @@ class PesananController extends Controller
 
         return response()->json([
             'pesan' => 'Pesanan diperbarui.',
-            'pesanan' => $pesanan->load(['pelanggan', 'layanan:id,nama'])->ringkas(),
+            'pesanan' => $pesanan->load(['pelanggan', 'layanan:id,nama', 'ukuran:id,pesanan_id,kategori'])->ringkas(),
         ]);
     }
 

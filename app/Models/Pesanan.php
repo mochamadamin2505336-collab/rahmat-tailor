@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatusPesanan;
 use App\Enums\SumberPesanan;
+use App\Support\AturanUkuran;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -118,6 +119,19 @@ class Pesanan extends Model
     }
 
     /**
+     * Nama layanan diambil dari kategori busana yang dipilih pelanggan (jika ada),
+     * dengan cadangan nama layanan relasi.
+     */
+    public function namaLayanan(): ?string
+    {
+        $kategori = $this->relationLoaded('ukuran')
+            ? $this->ukuran?->kategori
+            : $this->ukuran()->value('kategori');
+
+        return AturanUkuran::labelKategori($kategori) ?? $this->layanan?->nama;
+    }
+
+    /**
      * Ringkasan satu baris pesanan untuk daftar di akun pelanggan maupun panel admin.
      *
      * @return array<string, mixed>
@@ -130,7 +144,7 @@ class Pesanan extends Model
             'sumber' => $this->sumber->value,
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
-            'layanan' => $this->layanan?->nama,
+            'layanan' => $this->namaLayanan(),
             'deadline' => $this->deadline?->toDateString(),
             'harga' => $this->harga,
             'total_dibayar' => $this->totalDibayar(),

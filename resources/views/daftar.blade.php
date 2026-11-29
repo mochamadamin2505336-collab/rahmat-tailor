@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>Daftar Pelanggan | Rahmat Tailor</title>
+
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_rahmat_tailor.png') }}?v=2" />
+    <link rel="apple-touch-icon" href="{{ asset('images/logo_rahmat_tailor.png') }}?v=2" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -49,23 +53,37 @@
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            gap: 16px;
+            gap: 12px;
+        }
+        .register-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+        .register-logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid rgba(186, 139, 78, 0.45);
+            flex-shrink: 0;
         }
         .register-title {
             margin: 0;
             font-family: "Playfair Display", Georgia, serif;
-            font-size: 28px;
+            font-size: 26px;
             line-height: 1.2;
         }
         .register-description {
-            margin: 8px 0 0;
+            margin: 6px 0 0;
             color: #737373;
             font-size: 14px;
         }
         .register-close {
-            flex: 0 0 44px;
-            width: 44px;
-            height: 44px;
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -112,6 +130,39 @@
             border-color: #BA8B4E;
             outline: 3px solid rgba(186, 139, 78, 0.18);
             outline-offset: 1px;
+        }
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .register-field .password-wrapper input {
+            padding-right: 44px;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 4px;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            background: transparent;
+            color: #737373;
+            border-radius: 6px;
+            cursor: pointer;
+            padding: 0;
+        }
+        .password-toggle:hover,
+        .password-toggle:focus-visible {
+            color: #14171A;
+            background: rgba(229, 223, 213, 0.5);
+            outline: 2px solid rgba(186, 139, 78, 0.35);
+        }
+        .password-toggle .material-symbols-outlined {
+            font-size: 20px;
+            user-select: none;
         }
         .register-error {
             padding: 12px;
@@ -160,9 +211,14 @@
 
         <section class="register-card">
             <div class="register-header">
-                <div>
-                    <h1 id="register-title" class="register-title">Daftar pelanggan</h1>
-                    <p class="register-description">Buat akun untuk membuat pemesanan online.</p>
+                <div class="register-brand">
+                    <img src="{{ asset('images/logo_rahmat_tailor.png') }}"
+                         alt="Logo Rahmat Tailor"
+                         class="register-logo" />
+                    <div>
+                        <h1 id="register-title" class="register-title">Daftar pelanggan</h1>
+                        <p class="register-description">Buat akun sebelum membuat pemesanan online.</p>
+                    </div>
                 </div>
                 <a href="{{ route('beranda') }}" class="register-close" aria-label="Tutup dan kembali ke beranda">
                     <span class="material-symbols-outlined" aria-hidden="true">close</span>
@@ -184,11 +240,21 @@
                 </div>
                 <div class="register-field">
                     <label for="register-password">Kata sandi</label>
-                    <input id="register-password" name="kata_sandi" type="password" autocomplete="new-password" minlength="8" required />
+                    <div class="password-wrapper">
+                        <input id="register-password" name="kata_sandi" type="password" autocomplete="new-password" minlength="8" required />
+                        <button type="button" class="password-toggle" data-toggle-password="register-password" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="register-field">
                     <label for="register-password-confirm">Ulangi kata sandi</label>
-                    <input id="register-password-confirm" name="kata_sandi_confirmation" type="password" autocomplete="new-password" minlength="8" required />
+                    <div class="password-wrapper">
+                        <input id="register-password-confirm" name="kata_sandi_confirmation" type="password" autocomplete="new-password" minlength="8" required />
+                        <button type="button" class="password-toggle" data-toggle-password="register-password-confirm" aria-label="Tampilkan konfirmasi kata sandi" aria-pressed="false">
+                            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                        </button>
+                    </div>
                 </div>
                 <div id="register-error" class="register-error hidden" role="alert"></div>
                 <button id="register-submit" class="register-submit" type="submit">Daftar dan masuk</button>
@@ -204,6 +270,20 @@
     <script>
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') window.location.href = @json(route('beranda'));
+    });
+
+    document.querySelectorAll('[data-toggle-password]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.getAttribute('data-toggle-password'));
+            const icon = button.querySelector('.material-symbols-outlined');
+            if (!input || !icon) return;
+
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            icon.textContent = show ? 'visibility_off' : 'visibility';
+            button.setAttribute('aria-pressed', String(show));
+            button.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        });
     });
 
     document.getElementById('register-form')?.addEventListener('submit', async (event) => {
